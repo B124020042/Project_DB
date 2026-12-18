@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8" />
+  <title>Event Hub-Event Registration Platform</title>
+  <link href="test.css" type="text/css" rel="stylesheet"/>
+  <script src="test.js" type="text/javascript" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+</head>
+
+<div id="app">
+
+  <!-- =====使用者介面 ===== -->
+  <div id="userApp">
+
+    <div class="screens-wrap">
+
+<div class="screen active" id="screen-events">
+    <div class="page-header">
+      <h1>Explore Events</h1>
+      <p>Find the perfect experience for you</p>
+    </div>
+        
+        <div class="banner-wrap">
+          <div class="banner-scroll" id="bannerScroll"></div>
+          <div class="banner-dot"></div>
+        </div>
+        
+        <div class="search-filter-bar">
+          
+          <div class="search-input-wrap">
+            <input type="text" id="searchKeyword" placeholder="🔍 Search event name, location or description..."><!--查詢 -->
+            <button id="searchBtn">Search</button>
+          </div>
+
+          
+          <div class="category-select" id="filterTag" data-value="all">
+            <button type="button" class="category-select-btn">
+              <span class="category-select-text">All Tags</span>
+              <span class="category-select-arrow">▾</span>
+            </button>
+          
+            <div class="category-select-menu"></div>
+          </div>
+          
+        </div>
+
+        <div class="section-title">All Events</div>
+        <div class="activity-list"></div>
+      </div>
+
+      <!-- 我的活動區MY ACTIVITIES -->
+      <div class="screen" id="screen-mine">
+        <div class="page-header">
+          <h1>My Events</h1>
+          <p>List of registered events</p>
+        </div>
+        <div id="mine-content"></div>
+      </div>
+
+      <!-- 個人資料區 PROFILE -->
+      <div class="screen" id="screen-profile">
+        <div id="profile-content"></div>
+      </div>
+
+      <!-- 活動詳細資訊-->
+      <div class="overlay" id="detailOverlay" onclick="closeDetail(event)">
+        <div class="detail-sheet" id="detailSheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h2 id="dTitle"></h2>
+            <div class="close-btn" onclick="closeDetailForce()"><i class="ti ti-x"></i></div>
+          </div>
+          <div class="sheet-hero" id="dHero"></div>
+          <div class="sheet-body">
+            <div class="sheet-tags" id="dTags"></div>
+            <div class="sheet-info-row"><i class="ti ti-calendar"></i><span id="dDate"></span></div><!--時間日期 -->
+            <div class="sheet-info-row"><i class="ti ti-map-pin"></i><span id="dLocation"></span></div><!--地點 -->
+            <div class="sheet-desc" id="dDesc"></div><!--活動詳細敘述 -->
+            <div class="quota-card"><!--報名人數 額度-->
+              <div> <div class="quota-num" id="dQuota"></div> <div class="quota-label">Registered</div> </div>
+              <div class="quota-right"><div class="quota-num" id="dMax"></div> <div class="quota-label">Total Capacity</div></div>
+            </div>
+            <button class="register-btn" onclick="handleRegister()" id="regBtn">Register Now</button><!--報名按鈕-->
+            <a class="calendar-btn" id="calendarBtn" href="#" target="_blank" rel="noopener" hidden>
+              <i class="ti ti-calendar-plus"></i>Add to Google Calendar
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM / SIDE NAV 側邊攔-->
+    <nav class="nav" id="mainNav">
+      <div class="nav-logo" id="navLogo">
+        <h2>Event Hub</h2>
+        <p>Event Registration Platform</p>
+      </div>
+      <div class="nav-item active" onclick="switchTab(0)" id="nav0"><i class="ti ti-compass"></i>Explore</div><!--輪播活動3個 -->
+      <div class="nav-item" onclick="switchTab(1)" id="nav1"><i class="ti ti-calendar-event"></i>My Events</div>
+      <div class="nav-item" onclick="switchTab(2)" id="nav2"><i class="ti ti-user-circle"></i>Profile</div>
+    </nav>
+
+  </div><!-- 使用者介面結束 -->
+
+  <!--管理者介面-->
+  <div id="adminApp">
+
+    <div class="screens-wrap">
+
+      <!--DASHBOARD對沒啥好解釋的 -->
+      <div class="screen active" id="admin-screen-dashboard">
+        <div class="page-header page-header--admin">
+          <div>
+            <h1>Admin Dashboard</h1>
+            <p>Overview and quick actions</p>
+          </div>
+          <div id="adminHeaderBadge"></div>
+        </div>
+
+        <div id="admin-combined-card-zone">
+        </div>
+
+        <div class="section-title section-title--admin">All Published Events</div>
+        <div class="activity-list" id="admin-activity-list"></div>
+      </div>
+
+      <!-- 看所有活動 -->
+      <div class="screen" id="admin-screen-registrations">
+        <div class="page-header">
+          <h1>Registration Management</h1>
+          <p>View registration details for each event</p>
+        </div>
+        <div id="admin-reg-content"></div>
+      </div>
+
+      <!-- 個人資料 -->
+      <div class="screen" id="admin-screen-profile">
+        <div id="admin-profile-content"></div>
+      </div>
+
+    </div><!-- end admin screens-wrap -->
+
+    <!-- 管理員介面的側邊攔 -->
+    <nav class="nav" id="adminNav">
+      <div class="nav-logo" id="adminNavLogo">
+        <h2>Event Hub</h2>
+        <p>Admin Dashboard</p>
+      </div>
+      <div class="nav-item active" onclick="switchAdminTab(0)" id="anav0"><i class="ti ti-layout-dashboard"></i>Overview</div>
+      <div class="nav-item" onclick="switchAdminTab(1)" id="anav1"><i class="ti ti-users"></i>Registration Management</div>
+      <div class="nav-item" onclick="switchAdminTab(2)" id="anav2"><i class="ti ti-user-circle"></i>Admin Profile</div>
+    </nav>
+
+  </div><!-- end adminApp -->
+
+  <!-- =====註冊&登入 ===== -->
+  </div><div class="modal-wrap" id="authModal" onclick="closeAuthOnBg(event)">
+    <div class="modal">
+      <h2>Welcome to the Event Platform</h2>
+      <p>Please select your role to sign in or sign up</p>
+
+      <div class="role-selector" id="roleSelector">
+        <div class="role-btn active" id="roleUser" onclick="selectRole('user')">
+          <i class="ti ti-user"></i>
+          <span>General User</span>
+        </div>
+        <div class="role-btn" id="roleAdmin" onclick="selectRole('admin')">
+          <i class="ti ti-shield-check"></i>
+          <span>Admin</span>
+        </div>
+      </div>
+
+      <div class="modal-tabs">
+        <div class="modal-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</div>
+        <div class="modal-tab" id="tabReg" onclick="switchAuthTab('reg')">Sign Up</div>
+      </div>
+
+      <div class="modal-form" id="loginForm">
+        <input type="text" placeholder="Student ID / Account " id="loginId">
+        <input type="password" placeholder="Password" id="loginPw">
+        <button class="modal-submit" onclick="doLogin()">Sign In</button>
+      </div>
+
+      <div class="modal-form" id="regForm">
+        <input type="text" placeholder="Student ID / Account" id="rId">
+        <input type="text" placeholder="Full Name" id="rName">
+        <input type="text" placeholder="Phone Number" id="rPhone">
+        <input type="email" placeholder="Email Address" id="rEmail">
+        <input type="text" placeholder="Department / Organizaiton" id="rDept">
+        <input type="password" placeholder="Password" id="rPw">
+        <div id="adminCodeWrap">
+          <input type="password" placeholder="Admin Verification Code" id="rAdminCode">
+        </div>
+        <button class="modal-submit" onclick="doRegister()">Sign Up</button>
+      </div>
+
+    </div>
+  </div>
+
+<!--確認要登出的彈窗確認 -->
+<div class="modal-wrap" id="logoutConfirmModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-icon-wrap">
+      <div class="modal-circle cancel"><i class="ti ti-logout"></i></div>
+      <h2 class="modal-title">Confirm Logout?</h2>
+      <p class="modal-desc">Are you sure you want to log out?</p>
+    </div>
+    <button class="modal-submit danger" onclick="confirmLogout()">Logout</button>
+    <button class="modal-cancel" onclick="document.getElementById('logoutConfirmModal').classList.remove('open')">Cancel</button>
+  </div>
+</div>
+
+  <!--選餐點葷素 -->
+  <div class="modal-wrap" id="mealModal">
+    <div class="modal">
+      <h2>Select Meal Preference</h2>
+      <p>Please choose your meal preference</p>
+      <div class="meal-opt" id="mealOptions"></div>
+      <button class="modal-submit" onclick="submitReg()" id="submitMealBtn">Confirm Registration</button>
+      <button class="modal-cancel" onclick="closeMeal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- 報名成功的彈窗 -->
+  <div class="modal-wrap" id="successModal">
+    <div class="modal">
+      <div class="modal-icon-wrap">
+        <div class="modal-circle success"><i class="ti ti-check"></i></div>
+        <h2 class="modal-title">Registration Successful!</h2>
+        <p id="successMsg" class="modal-desc"></p>
+      </div>
+      <button class="modal-submit" onclick="goToMine()">View My Events</button>
+    </div>
+  </div>
+
+  <!-- 確認要取消的彈窗 -->
+  <div class="modal-wrap" id="cancelModal">
+    <div class="modal">
+      <div class="modal-icon-wrap">
+        <div class="modal-circle cancel"><i class="ti ti-alert-triangle"></i></div>
+        <h2 class="modal-title">Confirm Cancellation?</h2>
+        <p id="cancelMsg" class="modal-desc"></p>
+      </div>
+      <button class="modal-submit danger " onclick="confirmCancel()">Confirm Cancel</button>
+      <button class="modal-cancel" onclick="closeCancelModal()">Back</button>
+    </div>
+  </div>
+
+  <!-- 成功取消的彈窗 -->
+  <div class="modal-wrap" id="cancelSuccessModal">
+    <div class="modal">
+      <div class="modal-icon-wrap">
+        <div class="modal-circle cancel"><i class="ti ti-x"></i></div>
+        <h2 class="modal-title">Registration Cancelled</h2>
+        <p id="cancelSuccessMsg" class="modal-desc"></p>
+      </div>
+      <button class="modal-submit" onclick="closeCancelSuccess()">OK</button>
+    </div>
+  </div>
+
+  <!-- 新增&編輯活動 -->
+  <div class="modal-wrap" id="activityFormModal">
+    <div class="modal modal-activity-form">
+      <h2 id="actFormTitle">Add Event</h2>
+      <p id="actFormSubtitle">Fill out event information</p>
+      <div class="modal-form modal-form--activity">
+        <input type="text" placeholder="Activity Name" id="af_title">
+        <div class="activity-datetime-row">
+          <label class="form-field-label" for="af_date">
+            <span>Date</span>
+            <input type="date" id="af_date">
+          </label>
+          <label class="form-field-label" for="af_time">
+            <span>Time</span>
+            <input type="time" id="af_time">
+          </label>
+        </div>
+        <input type="text" placeholder="Location" id="af_loc">
+        <div class="quota-input-row">
+          <input type="number" id="af_quota" min="0" disabled title="Automatically calculated">
+          <input type="number" placeholder="Total Quota" id="af_max" min="1">
+        </div>
+        <div class="emoji-color-row">
+          <!-- Select emoji -->
+          <div class="form-select" id="af_emoji" data-value="">
+            <button type="button" class="form-select-btn">
+              <span class="form-select-text">Emoji</span>
+              <span class="form-select-arrow">▾</span>
+            </button>
+          
+            <div class="form-select-menu">
+              <div class="form-select-option" data-value="🏀">🏀</div>
+              <div class="form-select-option" data-value="🎨">🎨</div>
+              <div class="form-select-option" data-value="🎵">🎵</div>
+              <div class="form-select-option" data-value="🌿">🌿</div>
+              <div class="form-select-option" data-value="💻">💻</div>
+              <div class="form-select-option" data-value="📸">📸</div>
+              <div class="form-select-option" data-value="🧠">🧠</div>
+              <div class="form-select-option" data-value="🌏">🌏</div>
+              <div class="form-select-option" data-value="🏃">🏃</div>
+              <div class="form-select-option" data-value="🎮">🎮</div>
+              <div class="form-select-option" data-value="🍳">🍳</div>
+            </div>
+          </div>
+          <!-- Select color -->
+          <div class="form-select" id="af_color" data-value="">
+            <button type="button" class="form-select-btn">
+              <span class="form-select-text">Color</span>
+              <span class="form-select-arrow">▾</span>
+            </button>
+          
+            <div class="form-select-menu">
+              <div class="form-select-option" data-value="green">Green</div>
+              <div class="form-select-option" data-value="orange">Orange</div>
+              <div class="form-select-option" data-value="purple">Purple</div>
+              <div class="form-select-option" data-value="blue">Blue</div>
+            </div>
+          </div>
+        </div>
+        <!-- Select tag -->
+        <div class="form-select" id="af_tags" data-value="">
+          <button type="button" class="form-select-btn">
+            <span class="form-select-text">Category</span>
+            <span class="form-select-arrow">▾</span>
+          </button>
+        
+          <div class="form-select-menu"></div>
+        </div>
+        <textarea id="af_desc" placeholder="Description"></textarea>
+        <button class="modal-submit" onclick="submitActivityForm()">Save</button>
+        <button class="modal-cancel" onclick="closeActivityForm()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 確認要刪除活動的確認彈窗(管理員用) -->
+  <div class="modal-wrap" id="adminDeleteModal">
+    <div class="modal">
+      <div class="modal-icon-wrap">
+        <div class="modal-circle cancel"><i class="ti ti-trash"></i></div>
+        <h2 class="modal-title">Confirm Event Deletion?</h2>
+        <p id="adminDeleteMsg" class="modal-desc"></p>
+      </div>
+      <button class="modal-submit danger" onclick="confirmDeleteActivity()">Confirm Delete</button>
+      <button class="modal-cancel" onclick="closeDeleteModal()">Back</button>
+    </div>
+  </div>
+
+  <!-- ADMIN: REGISTRATIONS DETAIL MODAL -->
+  <div class="modal-wrap" id="adminRegDetailModal">
+    <div class="modal modal-reg-detail">
+      <h2 id="adminRegDetailTitle"></h2>
+      <p id="adminRegDetailSub"></p>
+      <div id="adminRegDetailBody"></div>
+      <button class="modal-submit modal-submit--mt" onclick="closeRegDetail()">Close</button>
+    </div>
+  </div>
+
+  <!-- ADMIN: ACTION SUCCESS MODAL -->
+  <div class="modal-wrap" id="adminSuccessModal">
+    <div class="modal">
+      <div class="modal-icon-wrap">
+        <div class="modal-circle success"><i class="ti ti-check"></i></div>
+        <h2 class="modal-title" id="adminSuccessTitle">Action successful</h2>
+        <p id="adminSuccessMsg" class="modal-desc"></p>
+      </div>
+      <button class="modal-submit" onclick="closeAdminSuccess()">OK</button>
+    </div>
+  </div>
+
+</div><!-- end #app -->
+</html>
